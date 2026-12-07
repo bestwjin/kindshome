@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { classifyVisitUserAgent } from "../src/lib/visits.ts";
 import { OWNER_VISIT_IP, shouldNotifyVisit, visitAlertMessage, notifyVisit, sendTelegramMessage, VISIT_ALERT_DEDUPE_SECONDS } from "../src/lib/visit-alert.ts";
 
 test("owner IP and empty visits are not alerted", () => {
@@ -53,6 +54,23 @@ test("other visitor IPs are alerted with the site message", () => {
   assert.equal(visitAlertMessage(" 203.0.113.10 "), "kinds.kr 접속발생 ip:203.0.113.10");
 });
 
+test("visit alerts identify search crawler tokens in the User-Agent", () => {
+  for (const [ua, name] of [
+    ["Mozilla/5.0 (compatible; Yeti/1.1; +https://naver.me/spd)", "Yeti (네이버)"],
+    ["Mozilla/5.0 (compatible; Daum/4.1; +https://cs.daum.net/)", "Daum (다음)"],
+    ["Googlebot/2.1", "Googlebot (구글)"],
+    ["Googlebot-Image/1.0", "Googlebot-Image (구글)"],
+    ["Googlebot-Video/1.0", "Googlebot-Video (구글)"],
+    ["Mozilla/5.0 (compatible; BingBot/2.0)", "bingbot (빙)"],
+  ]) {
+    assert.deepEqual(classifyVisitUserAgent(ua), { bot: true, searchBot: name });
+  }
+  for (const ua of ["", "Mozilla/5.0", "TelegramBot/1.0", "MyYeti/1.0", "Yeti-Browser/1.0", "https://example.org/Googlebot"]) {
+    const { searchBot } = classifyVisitUserAgent(ua);
+    assert.equal(visitAlertMessage("203.0.113.10", searchBot), "kinds.kr 접속발생 ip:203.0.113.10");
+  }
+});
+
 test("external visits send Telegram messages including bots, with repeat suppression", async (t) => {
   const stored = new Map();
   const messages = [];
@@ -75,8 +93,8 @@ test("external visits send Telegram messages including bots, with repeat suppres
     assert.equal(await notifyVisit(env, { ip, country: "KR" }), false);
   }
   assert.equal(messages.length, 0);
-  assert.equal(await notifyVisit(env, { country: "KR", ip: "203.0.113.10", bot: true }), true);
-  assert.deepEqual(messages, [{ chat_id: "test-chat", text: "kinds.kr 접속발생 ip:203.0.113.10" }]);
+  assert.equal(await notifyVisit(env, { country: "KR", ip: "203.0.113.10", ...classifyVisitUserAgent("Yeti/1.1") }), true);
+  assert.deepEqual(messages, [{ chat_id: "test-chat", text: "kinds.kr 접속발생 ip:203.0.113.10\n검색엔진 봇: Yeti (네이버)" }]);
   assert.equal(await notifyVisit(env, { country: "KR", ip: "203.0.113.10" }), false);
   assert.equal(messages.length, 1);
 });

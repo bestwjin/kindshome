@@ -10,6 +10,7 @@ export type VisitRecord = {
   region: string;
   ip: string;
   bot?: boolean;
+  searchBot?: string;
   /** @deprecated kept for older records */
   ipHash?: string;
 };
@@ -21,8 +22,18 @@ export const VISIT_LIST_LIMIT = 200;
 const BOT_UA =
   /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|embedly|quora|pinterest|redditbot|ahrefs|semrush|petalbot|bytespider|gptbot|claudebot|google-extended|yandex|baidu|duckduck|preview/i;
 
-export function isBotUserAgent(ua: string) {
-  return !ua || BOT_UA.test(ua);
+const SEARCH_CRAWLERS: ReadonlyArray<[RegExp, string]> = [
+  [/(?:^|[\s;(])Yeti(?=[/\s;)]|$)/i, "Yeti (네이버)"],
+  [/\bcompatible;\s*Daum\/\d/i, "Daum (다음)"],
+  [/(?:^|[\s;(])Googlebot-Image(?=[/\s;)]|$)/i, "Googlebot-Image (구글)"],
+  [/(?:^|[\s;(])Googlebot-Video(?=[/\s;)]|$)/i, "Googlebot-Video (구글)"],
+  [/(?:^|[\s;(])Googlebot(?=[/\s;)]|$)/i, "Googlebot (구글)"],
+  [/(?:^|[\s;(])bingbot(?=[/\s;)]|$)/i, "bingbot (빙)"],
+];
+
+export function classifyVisitUserAgent(ua: string) {
+  const searchBot = SEARCH_CRAWLERS.find(([pattern]) => pattern.test(ua))?.[1];
+  return { bot: Boolean(searchBot) || !ua || BOT_UA.test(ua), searchBot };
 }
 
 export function visitKey(atMs: number, id: string) {

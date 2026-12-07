@@ -1,6 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import {
-  isBotUserAgent,
+  classifyVisitUserAgent,
   resolveClientIp,
   sanitizePath,
   sanitizeText,
@@ -73,7 +73,7 @@ export async function POST(request: Request) {
       city: sanitizeText((cf as { city?: string } | undefined)?.city, 80),
       region: sanitizeText((cf as { region?: string } | undefined)?.region, 80),
       ip,
-      bot: isBotUserAgent(ua),
+      ...classifyVisitUserAgent(ua),
     };
 
     await visits.put(visitKey(now, id), JSON.stringify(record), {

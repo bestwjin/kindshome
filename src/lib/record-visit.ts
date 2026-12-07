@@ -1,7 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { headers } from "next/headers";
 import {
-  isBotUserAgent,
+  classifyVisitUserAgent,
   isCloudflareWorkerPseudoIp,
   sanitizePath,
   sanitizeText,
@@ -51,7 +51,7 @@ export async function writeVisitRecord(input: VisitInput = {}) {
       80,
     ),
     ip,
-    bot: isBotUserAgent(ua),
+    ...classifyVisitUserAgent(ua),
   };
 
   await visits.put(visitKey(now, id), JSON.stringify(record), {
