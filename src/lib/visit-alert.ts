@@ -65,11 +65,11 @@ export function shouldNotifyVisit(ip: string, country?: string) {
 
 type AlertVisit = { ip: string; country?: string; region?: string; city?: string; bot?: boolean; searchBot?: string };
 
-export function visitAlertMessage({ ip, country, region, city, searchBot }: AlertVisit) {
+export function visitAlertMessage({ ip, country, region, city, searchBot }: AlertVisit, isNew = false) {
   const nation = country?.trim().toUpperCase() === "KR" ? "대한민국" : country?.trim();
   const parts = [nation, region?.trim(), city?.trim()].filter(Boolean);
   const location = [...new Set(parts)].join(" · ") || "확인 불가";
-  const message = `kinds.kr 접속발생 ip:${ip.trim()}\nIP 추정 위치: ${location}`;
+  const message = `${isNew ? "[신규] " : ""}kinds.kr 접속발생 ip:${ip.trim()}\nIP 추정 위치: ${location}`;
   return searchBot ? `${message}\n검색엔진 봇: ${searchBot}` : message;
 }
 
@@ -77,18 +77,33 @@ function alertKey(ip: string) {
   return `alert:${ip.trim()}`;
 }
 
+async function markVisit(store: VisitAlertStore, ip: string) {
+  const normalized = ip.trim().toLowerCase().replace(/^::ffff:/, "");
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(normalized));
+  const hash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  const key = `seen:${hash}`;
+  const ttl = 180 * 24 * 60 * 60;
+  const previous = await store.get(key);
+  await store.put(key, "1", { expirationTtl: ttl });
+  if (previous) return false;
+  // Snapshot of visits recorded before per-IP keys were introduced.
+  const history = await store.get("visit-history-v1");
+  return !history || !(JSON.parse(history)[hash] > Date.now() - ttl * 1000);
+}
+
 export async function notifyVisit(env: VisitAlertEnv, visit: AlertVisit) {
-  if (!shouldNotifyVisit(visit.ip, visit.country)) return false;
+  const visits = env.VISITS;
+  if (!visits || !shouldNotifyVisit(visit.ip, visit.country)) return false;
+  const isNew = await markVisit(visits, visit.ip).catch(() => false);
 
   const token = env.TELEGRAM_BOT_TOKEN?.trim();
   const chatId = env.TELEGRAM_CHAT_ID?.trim();
-  const visits = env.VISITS;
-  if (!token || !chatId || !visits) return false;
+  if (!token || !chatId) return false;
 
   const key = alertKey(visit.ip);
   if (await visits.get(key)) return false;
 
-  const result = await sendTelegramMessage(env, visitAlertMessage(visit));
+  const result = await sendTelegramMessage(env, visitAlertMessage(visit, isNew));
   await visits.put("telegram:delivery-status", JSON.stringify({ ...result, at: new Date().toISOString() }), {
     expirationTtl: 24 * 60 * 60,
   });

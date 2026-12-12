@@ -94,9 +94,18 @@ test("external visits send Telegram messages including bots, with repeat suppres
   }
   assert.equal(messages.length, 0);
   assert.equal(await notifyVisit(env, { country: "KR", region: "Gyeonggi-do", city: "Suwon", ip: "203.0.113.10", ...classifyVisitUserAgent("Yeti/1.1") }), true);
-  assert.deepEqual(messages, [{ chat_id: "test-chat", text: "kinds.kr 접속발생 ip:203.0.113.10\nIP 추정 위치: 대한민국 · Gyeonggi-do · Suwon\n검색엔진 봇: Yeti (네이버)" }]);
+  assert.deepEqual(messages, [{ chat_id: "test-chat", text: "[신규] kinds.kr 접속발생 ip:203.0.113.10\nIP 추정 위치: 대한민국 · Gyeonggi-do · Suwon\n검색엔진 봇: Yeti (네이버)" }]);
   assert.equal(await notifyVisit(env, { country: "KR", ip: "203.0.113.10" }), false);
   assert.equal(messages.length, 1);
+  stored.delete("alert:203.0.113.10");
+  assert.equal(await notifyVisit(env, { country: "KR", ip: "203.0.113.10" }), true);
+  assert.match(messages[1].text, /^kinds.kr/);
+  const seen = [...stored.keys()].find(key => key.startsWith("seen:"));
+  stored.delete(seen);
+  stored.delete("alert:203.0.113.10");
+  stored.set("visit-history-v1", JSON.stringify({ [seen.slice(5)]: Date.now() }));
+  assert.equal(await notifyVisit(env, { country: "KR", ip: "203.0.113.10" }), true);
+  assert.match(messages[2].text, /^kinds.kr/);
 });
 
  test("only South Korean IPs qualify", () => {
