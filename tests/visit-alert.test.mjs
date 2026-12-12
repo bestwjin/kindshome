@@ -51,7 +51,7 @@ test("localhost and loopback addresses are not alerted", () => {
 
 test("other visitor IPs are alerted with the site message", () => {
   assert.equal(shouldNotifyVisit("203.0.113.10", "KR"), true);
-  assert.equal(visitAlertMessage(" 203.0.113.10 "), "kinds.kr 접속발생 ip:203.0.113.10");
+  assert.equal(visitAlertMessage({ ip: " 203.0.113.10 ", country: "KR" }), "kinds.kr 접속발생 ip:203.0.113.10\nIP 추정 위치: 대한민국");
 });
 
 test("visit alerts identify search crawler tokens in the User-Agent", () => {
@@ -67,7 +67,7 @@ test("visit alerts identify search crawler tokens in the User-Agent", () => {
   }
   for (const ua of ["", "Mozilla/5.0", "TelegramBot/1.0", "MyYeti/1.0", "Yeti-Browser/1.0", "https://example.org/Googlebot"]) {
     const { searchBot } = classifyVisitUserAgent(ua);
-    assert.equal(visitAlertMessage("203.0.113.10", searchBot), "kinds.kr 접속발생 ip:203.0.113.10");
+    assert.equal(visitAlertMessage({ ip: "203.0.113.10", searchBot }), "kinds.kr 접속발생 ip:203.0.113.10\nIP 추정 위치: 확인 불가");
   }
 });
 
@@ -93,8 +93,8 @@ test("external visits send Telegram messages including bots, with repeat suppres
     assert.equal(await notifyVisit(env, { ip, country: "KR" }), false);
   }
   assert.equal(messages.length, 0);
-  assert.equal(await notifyVisit(env, { country: "KR", ip: "203.0.113.10", ...classifyVisitUserAgent("Yeti/1.1") }), true);
-  assert.deepEqual(messages, [{ chat_id: "test-chat", text: "kinds.kr 접속발생 ip:203.0.113.10\n검색엔진 봇: Yeti (네이버)" }]);
+  assert.equal(await notifyVisit(env, { country: "KR", region: "Gyeonggi-do", city: "Suwon", ip: "203.0.113.10", ...classifyVisitUserAgent("Yeti/1.1") }), true);
+  assert.deepEqual(messages, [{ chat_id: "test-chat", text: "kinds.kr 접속발생 ip:203.0.113.10\nIP 추정 위치: 대한민국 · Gyeonggi-do · Suwon\n검색엔진 봇: Yeti (네이버)" }]);
   assert.equal(await notifyVisit(env, { country: "KR", ip: "203.0.113.10" }), false);
   assert.equal(messages.length, 1);
 });

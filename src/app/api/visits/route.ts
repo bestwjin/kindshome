@@ -1,6 +1,7 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import {
   classifyVisitUserAgent,
+  isCloudflareWorkerPseudoIp,
   resolveClientIp,
   sanitizePath,
   sanitizeText,
@@ -53,8 +54,10 @@ export async function POST(request: Request) {
 
     const now = Date.now();
     const id = crypto.randomUUID().slice(0, 8);
+    const headerIp = request.headers.get("cf-connecting-ip") ?? "";
+    const internalVisit = isCloudflareWorkerPseudoIp(headerIp);
     const ip = resolveClientIp({
-      headerIp: request.headers.get("cf-connecting-ip"),
+      headerIp,
       forwardedIp: request.headers.get("x-forwarded-for")?.split(",")[0]?.trim(),
       bodyIp: body.ip,
     });
@@ -67,11 +70,11 @@ export async function POST(request: Request) {
       ua: sanitizeText(ua, 400),
       language: sanitizeText(body.language ?? request.headers.get("accept-language"), 80),
       country: sanitizeText(
-        body.country ?? cf?.country ?? request.headers.get("cf-ipcountry"),
+        internalVisit ? body.country : cf?.country ?? request.headers.get("cf-ipcountry"),
         8,
       ),
-      city: sanitizeText((cf as { city?: string } | undefined)?.city, 80),
-      region: sanitizeText((cf as { region?: string } | undefined)?.region, 80),
+      city: sanitizeText(internalVisit ? body.city : cf?.city, 80),
+      region: sanitizeText(internalVisit ? body.region : cf?.region, 80),
       ip,
       ...classifyVisitUserAgent(ua),
     };

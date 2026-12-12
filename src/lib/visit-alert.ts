@@ -63,8 +63,13 @@ export function shouldNotifyVisit(ip: string, country?: string) {
   return Boolean(normalized) && !EXCLUDED_VISIT_IPS.has(normalized);
 }
 
-export function visitAlertMessage(ip: string, searchBot?: string) {
-  const message = `kinds.kr 접속발생 ip:${ip.trim()}`;
+type AlertVisit = { ip: string; country?: string; region?: string; city?: string; bot?: boolean; searchBot?: string };
+
+export function visitAlertMessage({ ip, country, region, city, searchBot }: AlertVisit) {
+  const nation = country?.trim().toUpperCase() === "KR" ? "대한민국" : country?.trim();
+  const parts = [nation, region?.trim(), city?.trim()].filter(Boolean);
+  const location = [...new Set(parts)].join(" · ") || "확인 불가";
+  const message = `kinds.kr 접속발생 ip:${ip.trim()}\nIP 추정 위치: ${location}`;
   return searchBot ? `${message}\n검색엔진 봇: ${searchBot}` : message;
 }
 
@@ -72,7 +77,7 @@ function alertKey(ip: string) {
   return `alert:${ip.trim()}`;
 }
 
-export async function notifyVisit(env: VisitAlertEnv, visit: { ip: string; country?: string; bot?: boolean; searchBot?: string }) {
+export async function notifyVisit(env: VisitAlertEnv, visit: AlertVisit) {
   if (!shouldNotifyVisit(visit.ip, visit.country)) return false;
 
   const token = env.TELEGRAM_BOT_TOKEN?.trim();
@@ -83,7 +88,7 @@ export async function notifyVisit(env: VisitAlertEnv, visit: { ip: string; count
   const key = alertKey(visit.ip);
   if (await visits.get(key)) return false;
 
-  const result = await sendTelegramMessage(env, visitAlertMessage(visit.ip, visit.searchBot));
+  const result = await sendTelegramMessage(env, visitAlertMessage(visit));
   await visits.put("telegram:delivery-status", JSON.stringify({ ...result, at: new Date().toISOString() }), {
     expirationTtl: 24 * 60 * 60,
   });
