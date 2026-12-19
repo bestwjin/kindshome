@@ -141,6 +141,9 @@ html { scroll-padding-top: 110px; }
 .home-v2 h2 em { color: #6e7b90; font-style: normal; }
 .kh-section-heading > p { font-size: 14px; color: #7d8593; line-height: 1.85; padding-bottom: 3px; }
 .kh-custom-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: 76px; align-items: center; }
+.kh-custom .kh-section-heading { display: block; margin-bottom: 56px; }
+.kh-custom .kh-section-heading > p { margin-top: 22px; max-width: 38em; font-size: 15px; padding-bottom: 0; }
+@media (max-width: 900px) { .kh-custom .kh-section-heading { margin-bottom: 40px; } .kh-custom .kh-section-heading > p { font-size: 13px; margin-top: 18px; } }
 .kh-blueprint { background: #f4f7fc; border: 1px solid #e6ebf3; border-radius: 14px; overflow: hidden; }
 .kh-blueprint-heading { padding: 20px 24px; display: flex; align-items: center; gap: 9px; color: #7a8ba7; font-size: 8px; letter-spacing: 1.2px; border-bottom: 1px solid #e3eaf5; }
 .kh-blueprint-heading .kh-icon { width: 15px; height: 15px; color: #617eaf; }
