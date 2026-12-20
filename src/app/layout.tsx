@@ -29,6 +29,9 @@ export const metadata: Metadata = {
     languages: {
       "ko-KR": "/",
     },
+    types: {
+      "text/plain": "/llms.txt",
+    },
   },
   openGraph: {
     type: "website",

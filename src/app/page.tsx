@@ -6,7 +6,7 @@ import ChannelTalkHint from "./channel-talk-hint";
 import ContactSection from "./contact-section";
 import ServiceBridge from "./service-bridge";
 import SiteIcon from "./site-icon";
-import { KAKAO_CHAT_URL, PORTAL_URL, SITE_DESCRIPTION, SITE_FAQS, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
+import { KAKAO_CHANNEL_URL, KAKAO_CHAT_URL, PORTAL_URL, SITE_ALTERNATE_NAME, SITE_DEFINITION, SITE_DESCRIPTION, SITE_EMAIL, SITE_FAQS, SITE_NAME, SITE_TAX_ID, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -22,7 +22,7 @@ const modules = [
 
 export default function HomePage() {
   const jsonLd = { "@context": "https://schema.org", "@graph": [
-    { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, url: SITE_URL, description: SITE_DESCRIPTION, logo: `${SITE_URL}/kinds-logo.png` },
+    { "@type": "Organization", "@id": `${SITE_URL}/#organization`, name: SITE_NAME, alternateName: SITE_ALTERNATE_NAME, url: SITE_URL, description: SITE_DESCRIPTION, logo: `${SITE_URL}/kinds-logo.png`, email: SITE_EMAIL, taxID: SITE_TAX_ID, contactPoint: { "@type": "ContactPoint", contactType: "customer support", email: SITE_EMAIL, url: KAKAO_CHANNEL_URL, availableLanguage: "Korean" }, sameAs: [KAKAO_CHANNEL_URL] },
     { "@type": "WebSite", url: SITE_URL, name: SITE_TITLE, description: SITE_DESCRIPTION, inLanguage: "ko-KR" },
     { "@type": "Service", "@id": `${SITE_URL}/#service`, name: "kinds 맞춤형 ERP 개발·관리·유지보수", serviceType: "고객사 맞춤 ERP 개발 및 지속적인 관리·유지보수", provider: { "@id": `${SITE_URL}/#organization` }, description: SITE_DESCRIPTION },
     { "@type": "FAQPage", mainEntity: SITE_FAQS.map((faq) => ({ "@type": "Question", name: faq.question, acceptedAnswer: { "@type": "Answer", text: faq.answer } })) },
@@ -81,7 +81,8 @@ export default function HomePage() {
                 </span>
                 <a className="kh-service-to" href="#pricing">운영·유지보수 <span>가성비 정액제</span></a>
               </p>
-              <h1>우리 회사에 맞는 IT<span className="kh-hero-systems">ERPㆍCRMㆍSCMㆍ백오피스</span><em>그다음까지, 함께.</em></h1>
+              <h1>우리 회사에 맞는 IT<span className="kh-h1-space"> </span><span className="kh-hero-systems">ERPㆍCRMㆍSCMㆍ백오피스</span><span className="kh-h1-space"> </span><em>그다음까지, 함께.</em></h1>
+              <p className="kh-hero-definition">{SITE_DEFINITION}</p>
               <p className="kh-hero-description">고객의 업무를 먼저 이해하고, 딱 맞는 기능을 만듭니다.<br />구축 이후에도 지속적인 관리와 가성비 유지보수로,<br />고객의 전산팀이 되어 계속 함께합니다.</p>
               <div className="kh-hero-actions"><a className="kh-button kh-consult-button" href="#contact">우리회사 맞춤 상담하기</a><a className="kh-text-link" href={PORTAL_URL} target="_blank" rel="noopener noreferrer"><span className="kh-play">▷</span> 먼저 체험해보기</a></div>
               <div className="kh-hero-promise"><span><SiteIcon name="check" /> 회사별 맞춤 개발</span><span><SiteIcon name="check" /> 도입 후 지속 관리</span></div>
@@ -151,7 +152,7 @@ export default function HomePage() {
         <ContactSection />
         <ChannelTalkHint />
       </main>
-      <footer className="kh-footer kh-container"><div className="kh-footer-top"><Link href="/" className="kh-brand" aria-label="kinds 홈"><Image src="/kinds-logo.png" alt="kinds" width={759} height={235} /></Link><p><strong>카인즈</strong><br />사업자 등록번호 : 257-07-02786 | 이메일 : thekinds@naver.com</p></div><div className="kh-footer-bottom"><span>맞춤 전산시스템 개발 · 지속적인 관리와 유지보수</span><span>© {new Date().getFullYear()} kinds. All rights reserved.</span></div></footer>
+      <footer className="kh-footer kh-container"><div className="kh-footer-top"><Link href="/" className="kh-brand" aria-label="kinds 홈"><Image src="/kinds-logo.png" alt="kinds" width={759} height={235} /></Link><p><strong>{SITE_ALTERNATE_NAME}</strong><br />사업자 등록번호 : {SITE_TAX_ID} | 이메일 : {SITE_EMAIL}</p></div><div className="kh-footer-bottom"><span>맞춤 전산시스템 개발 · 지속적인 관리와 유지보수</span><span><a href="/llms.txt">llms.txt</a> · © {new Date().getFullYear()} kinds. All rights reserved.</span></div></footer>
     </div>
   );
 }
