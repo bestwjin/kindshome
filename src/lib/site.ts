@@ -1,9 +1,14 @@
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ?? "https://kinds.kr";
 export const SITE_NAME = "kinds";
+export const SITE_ALTERNATE_NAME = "카인즈";
+export const SITE_EMAIL = "thekinds@naver.com";
+export const SITE_TAX_ID = "257-07-02786";
 export const SITE_TITLE = "kinds | 우리 회사에 맞춘 ERP 개발·관리·유지보수";
 export const SITE_DESCRIPTION =
   "고객사의 업무 방식에 맞춘 ERP 개발부터 도입 후의 관리·유지보수까지. 필요한 기능을 만들고, 매일의 운영을 함께하는 kinds의 맞춤형 ERP 서비스를 만나보세요.";
+export const SITE_DEFINITION =
+  "카인즈(kinds)는 중소기업 업무에 맞춘 ERP·전산시스템을 개발하고, 도입 후 월 정액으로 관리·유지보수하는 회사입니다.";
 export const SITE_KEYWORDS = [
   "kinds",
   "카인즈",
@@ -17,6 +22,7 @@ export const SITE_KEYWORDS = [
   "ERP 맞춤 개발",
   "ERP 운영 관리",
 ];
+export const KAKAO_CHANNEL_URL = "https://pf.kakao.com/_gUzxnX";
 export const KAKAO_CHAT_URL = "http://pf.kakao.com/_gUzxnX/chat";
 export const PORTAL_URL =
   process.env.NEXT_PUBLIC_PORTAL_URL ?? "https://work.kinds.kr";

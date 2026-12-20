@@ -7,5 +7,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${SITE_URL}/`,
       images: [`${SITE_URL}/kinds-logo.png`],
     },
+    {
+      url: `${SITE_URL}/llms.txt`,
+    },
   ];
 }
